@@ -1,0 +1,86 @@
+<templateSet group="Toast Engine">
+	<template name="tlife" value="function M:init()&#10;&#9;$END$&#10;end&#10;&#10;function M:begin()&#10;end&#10;&#10;function M:tick()&#10;&#9;local dt = Time.delta()&#10;end&#10;&#10;function M:_end()&#10;end" description="Lifecycle functions of a script" toReformat="false" toShortenFQNames="false">
+		<context><option name="TOAST_LUA" value="true"/></context>
+	</template>
+	<template name="tstate" value="local states = {}&#10;&#10;states.$FIRST$ = {&#10;&#9;enter = function(self) end,&#10;&#9;tick = function(self)&#10;&#9;&#9;$END$&#10;&#9;end,&#10;&#9;exit = function(self) end,&#10;}&#10;&#10;states.$SECOND$ = {&#10;&#9;tick = function(self)&#10;&#9;&#9;return &quot;$FIRST$&quot;&#10;&#9;end,&#10;}&#10;&#10;function M:_enter(name)&#10;&#9;local old = states[self._state]&#10;&#9;if old and old.exit then old.exit(self) end&#10;&#9;self._state = name&#10;&#9;local new = states[name]&#10;&#9;if new.enter then new.enter(self) end&#10;end&#10;&#10;function M:begin()&#10;&#9;self:_enter(&quot;$FIRST$&quot;)&#10;end&#10;&#10;function M:tick()&#10;&#9;local next_state = states[self._state].tick(self)&#10;&#9;if next_state and next_state ~= self._state then self:_enter(next_state) end&#10;end" description="State machine" toReformat="false" toShortenFQNames="false">
+		<variable name="FIRST" expression="" defaultValue="&quot;idle&quot;" alwaysStopAt="true"/>
+		<variable name="SECOND" expression="" defaultValue="&quot;active&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_LUA" value="true"/></context>
+	</template>
+	<template name="ttimer" value="---@unit &quot;s&quot;&#10;M.$NAME$ = $SECONDS$&#10;&#10;function M:init()&#10;&#9;self._$NAME$_left = self.$NAME$&#10;end&#10;&#10;function M:tick()&#10;&#9;self._$NAME$_left = self._$NAME$_left - Time.delta()&#10;&#9;if self._$NAME$_left &gt; 0 then return end&#10;&#9;self._$NAME$_left = self.$NAME$&#10;&#9;$END$&#10;end" description="Timer that repeats" toReformat="false" toShortenFQNames="false">
+		<variable name="NAME" expression="" defaultValue="&quot;interval&quot;" alwaysStopAt="true"/>
+		<variable name="SECONDS" expression="" defaultValue="&quot;1.0&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_LUA" value="true"/></context>
+	</template>
+	<template name="tsignal" value="function M:begin()&#10;&#9;self.$NODE$.$SIGNAL$:connect(self, &quot;$HANDLER$&quot;)&#10;end&#10;&#10;function M:$HANDLER$($ARGUMENTS$)&#10;&#9;$END$&#10;end" description="Connection to a signal of another node" toReformat="false" toShortenFQNames="false">
+		<variable name="NODE" expression="" defaultValue="&quot;target&quot;" alwaysStopAt="true"/>
+		<variable name="SIGNAL" expression="" defaultValue="&quot;changed&quot;" alwaysStopAt="true"/>
+		<variable name="HANDLER" expression="" defaultValue="&quot;onChanged&quot;" alwaysStopAt="true"/>
+		<variable name="ARGUMENTS" expression="" defaultValue="&quot;value&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_LUA" value="true"/></context>
+	</template>
+	<template name="tevent" value="function M:init()&#10;&#9;self.listener:subscribe(Events.$EVENT$, &quot;$HANDLER$&quot;)&#10;end&#10;&#10;function M:$HANDLER$(event)&#10;&#9;$END$&#10;end" description="Subscription to an event" toReformat="false" toShortenFQNames="false">
+		<variable name="EVENT" expression="" defaultValue="&quot;SceneChanged&quot;" alwaysStopAt="true"/>
+		<variable name="HANDLER" expression="" defaultValue="&quot;onEvent&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_LUA" value="true"/></context>
+	</template>
+	<template name="tspawn" value="defer(function()&#10;&#9;if not self:exists() then return end&#10;&#9;local $NAME$ = self:create($TYPE$)&#10;&#9;if $NAME$ then&#10;&#9;&#9;$END$&#10;&#9;end&#10;end)" description="New child node, made after the tick" toReformat="false" toShortenFQNames="false">
+		<variable name="NAME" expression="" defaultValue="&quot;node&quot;" alwaysStopAt="true"/>
+		<variable name="TYPE" expression="" defaultValue="&quot;Node3D&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_LUA" value="true"/></context>
+	</template>
+	<template name="tfield" value="---@unit &quot;$UNIT$&quot;&#10;---@range $MIN$ $MAX$&#10;M.$NAME$ = $VALUE$&#10;$END$" description="Field in the inspector" toReformat="false" toShortenFQNames="false">
+		<variable name="NAME" expression="" defaultValue="&quot;speed&quot;" alwaysStopAt="true"/>
+		<variable name="VALUE" expression="" defaultValue="&quot;5.0&quot;" alwaysStopAt="true"/>
+		<variable name="UNIT" expression="" defaultValue="&quot;m/s&quot;" alwaysStopAt="true"/>
+		<variable name="MIN" expression="" defaultValue="&quot;0&quot;" alwaysStopAt="true"/>
+		<variable name="MAX" expression="" defaultValue="&quot;50&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_LUA" value="true"/></context>
+	</template>
+	<template name="tnode" value="M.$NAME$ = $TYPE$&#10;$END$" description="Reference to a node, set in the inspector" toReformat="false" toShortenFQNames="false">
+		<variable name="NAME" expression="" defaultValue="&quot;target&quot;" alwaysStopAt="true"/>
+		<variable name="TYPE" expression="" defaultValue="&quot;Node3D&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_LUA" value="true"/></context>
+	</template>
+	<template name="tclife" value="void init() {&#10;&#9;$END$&#10;}&#10;&#10;void begin() {&#10;}&#10;&#10;void tick() {&#10;&#9;const f32 dt = static_cast&lt;f32&gt;(Time::delta());&#10;}&#10;&#10;void end() {&#10;}" description="Lifecycle functions of a node" toReformat="false" toShortenFQNames="false">
+		<context><option name="TOAST_CPP" value="true"/></context>
+	</template>
+	<template name="tcstate" value="enum class State : u8 { $FIRST$, $SECOND$ };&#10;&#10;State m_state = State::$FIRST$;&#10;&#10;void enter(State next) {&#10;&#9;m_state = next;&#10;}&#10;&#10;void tick() {&#10;&#9;switch (m_state) {&#10;&#9;&#9;case State::$FIRST$: {&#10;&#9;&#9;&#9;$END$&#10;&#9;&#9;&#9;break;&#10;&#9;&#9;}&#10;&#9;&#9;case State::$SECOND$: {&#10;&#9;&#9;&#9;enter(State::$FIRST$);&#10;&#9;&#9;&#9;break;&#10;&#9;&#9;}&#10;&#9;}&#10;}" description="State machine" toReformat="false" toShortenFQNames="false">
+		<variable name="FIRST" expression="" defaultValue="&quot;idle&quot;" alwaysStopAt="true"/>
+		<variable name="SECOND" expression="" defaultValue="&quot;active&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_CPP" value="true"/></context>
+	</template>
+	<template name="tctimer" value="[[Reflect, Unit(&quot;s&quot;)]]&#10;f32 $NAME$ = $SECONDS$;&#10;&#10;f32 m_$NAME$_left = $SECONDS$;&#10;&#10;void tick() {&#10;&#9;m_$NAME$_left -= static_cast&lt;f32&gt;(Time::delta());&#10;&#9;if (m_$NAME$_left &gt; 0.0F) {&#10;&#9;&#9;return;&#10;&#9;}&#10;&#9;m_$NAME$_left = $NAME$;&#10;&#9;$END$&#10;}" description="Timer that repeats" toReformat="false" toShortenFQNames="false">
+		<variable name="NAME" expression="" defaultValue="&quot;interval&quot;" alwaysStopAt="true"/>
+		<variable name="SECONDS" expression="" defaultValue="&quot;1.0F&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_CPP" value="true"/></context>
+	</template>
+	<template name="tcsignal" value="$NODE$-&gt;$SIGNAL$.connect(*this, [this]($ARGUMENTS$) {&#10;&#9;$END$&#10;});" description="Connection to a signal of another node" toReformat="false" toShortenFQNames="false">
+		<variable name="NODE" expression="" defaultValue="&quot;target&quot;" alwaysStopAt="true"/>
+		<variable name="SIGNAL" expression="" defaultValue="&quot;changed&quot;" alwaysStopAt="true"/>
+		<variable name="ARGUMENTS" expression="" defaultValue="&quot;i32 value&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_CPP" value="true"/></context>
+	</template>
+	<template name="tcevent" value="listener().subscribe&lt;$EVENT$&gt;([this]($EVENT$&amp; event) {&#10;&#9;$END$&#10;});" description="Subscription to an event" toReformat="false" toShortenFQNames="false">
+		<variable name="EVENT" expression="" defaultValue="&quot;Event&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_CPP" value="true"/></context>
+	</template>
+	<template name="tcspawn" value="if (toast::Box&lt;toast::Node&gt; $NAME$ = spawn(&quot;$URI$&quot;); $NAME$.exists()) {&#10;&#9;$END$&#10;}" description="New instance of a prefab" toReformat="false" toShortenFQNames="false">
+		<variable name="NAME" expression="" defaultValue="&quot;node&quot;" alwaysStopAt="true"/>
+		<variable name="URI" expression="" defaultValue="&quot;assets://prefab.tnode&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_CPP" value="true"/></context>
+	</template>
+	<template name="tcfield" value="[[Reflect, Unit(&quot;$UNIT$&quot;), Range($MIN$, $MAX$)]]&#10;f32 $NAME$ = $VALUE$;&#10;$END$" description="Field in the inspector" toReformat="false" toShortenFQNames="false">
+		<variable name="NAME" expression="" defaultValue="&quot;speed&quot;" alwaysStopAt="true"/>
+		<variable name="VALUE" expression="" defaultValue="&quot;5.0F&quot;" alwaysStopAt="true"/>
+		<variable name="UNIT" expression="" defaultValue="&quot;m/s&quot;" alwaysStopAt="true"/>
+		<variable name="MIN" expression="" defaultValue="&quot;0&quot;" alwaysStopAt="true"/>
+		<variable name="MAX" expression="" defaultValue="&quot;50&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_CPP" value="true"/></context>
+	</template>
+	<template name="tcnode" value="[[Reflect]]&#10;toast::Box&lt;$TYPE$&gt; $NAME$;&#10;$END$" description="Reference to a node, set in the inspector" toReformat="false" toShortenFQNames="false">
+		<variable name="TYPE" expression="" defaultValue="&quot;toast::Node3D&quot;" alwaysStopAt="true"/>
+		<variable name="NAME" expression="" defaultValue="&quot;target&quot;" alwaysStopAt="true"/>
+		<context><option name="TOAST_CPP" value="true"/></context>
+	</template>
+</templateSet>

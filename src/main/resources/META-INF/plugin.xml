@@ -1,0 +1,258 @@
+<idea-plugin>
+	<id>es.nullptr.toast</id>
+	<name>Toast Engine</name>
+	<vendor url="https://github.com/nullptr-studios">nullptr studios</vendor>
+	<description><![CDATA[Adds support for Toast Engine projects and extensions right into CLion]]></description>
+
+	<depends>com.intellij.modules.platform</depends>
+	<depends>com.intellij.modules.clion</depends>
+	<depends>org.toml.lang</depends>
+	<depends>com.intellij.lua</depends>
+	<depends>io.xmake</depends>
+	<depends optional="true" config-file="toast-ssh.xml">com.intellij.modules.ssh</depends>
+
+	<dependencies>
+		<module name="intellij.platform.dap"/>
+		<module name="intellij.platform.debugger"/>
+		<module name="intellij.platform.debugger.impl"/>
+		<module name="intellij.platform.execution.impl"/>
+		<module name="intellij.platform.externalSystem"/>
+		<module name="intellij.platform.externalSystem.impl"/>
+		<module name="intellij.platform.buildView"/>
+		<module name="intellij.cidr.workspaceModel"/>
+	</dependencies>
+
+	<extensionPoints>
+		<extensionPoint qualifiedName="es.nullptr.toast.check" interface="es.nullptr.toast.checks.Check" dynamic="true"/>
+	</extensionPoints>
+
+	<extensions defaultExtensionNs="com.intellij">
+		<fileType name="TOML" extensions="toast;meta"/>
+		<fileBasedIndex implementation="es.nullptr.toast.assets.MetaIndex"/>
+		<annotator language="TOML" implementationClass="es.nullptr.toast.assets.MetaAnnotator"/>
+		<annotator language="TOML" implementationClass="es.nullptr.toast.manifest.ManifestAnnotator"/>
+		<fileEditorProvider implementation="es.nullptr.toast.form.FormEditorProvider"/>
+
+		<fileType name="Tnode" implementationClass="es.nullptr.toast.tnode.TnodeFileType" fieldName="INSTANCE" language="Tnode" extensions="tnode"/>
+		<lang.parserDefinition language="Tnode" implementationClass="es.nullptr.toast.tnode.TnodeParserDefinition"/>
+		<lang.syntaxHighlighterFactory language="Tnode" implementationClass="es.nullptr.toast.tnode.TnodeHighlighterFactory"/>
+		<lang.psiStructureViewFactory language="Tnode" implementationClass="es.nullptr.toast.tnode.TnodeStructure"/>
+		<lang.findUsagesProvider language="Tnode" implementationClass="es.nullptr.toast.tnode.TnodeFindUsages"/>
+		<completion.contributor language="Tnode" implementationClass="es.nullptr.toast.tnode.TnodeCompletion"/>
+		<completion.contributor language="any" order="first" implementationClass="es.nullptr.toast.reflect.AttributeCompletion"/>
+		<fileBasedIndex implementation="es.nullptr.toast.uid.NodeIndex"/>
+		<fileBasedIndex implementation="es.nullptr.toast.messages.MessageIndex"/>
+		<fileBasedIndex implementation="es.nullptr.toast.scenes.SceneIndex"/>
+		<fileBasedIndex implementation="es.nullptr.toast.lua.NameIndex"/>
+		<fileBasedIndex implementation="es.nullptr.toast.names.WordIndex"/>
+		<fileBasedIndex implementation="es.nullptr.toast.names.OutlineIndex"/>
+		<codeInsight.codeVisionProvider implementation="es.nullptr.toast.names.UsedInVision"/>
+		<config.codeVisionGroupSettingProvider implementation="es.nullptr.toast.names.UsedInVision$Settings"/>
+		<postStartupActivity implementation="es.nullptr.toast.names.UsedInVision$Refresh"/>
+		<directoryIndexExcludePolicy implementation="es.nullptr.toast.project.Autosaves"/>
+		<searchEverywhereContributor implementation="es.nullptr.toast.names.ToastSearch$Factory"/>
+		<highlightingPassFactory implementation="es.nullptr.toast.checks.ChecksFactory"/>
+		<completion.contributor language="any" order="first" implementationClass="es.nullptr.toast.lua.LuaCompletion"/>
+		<codeInsight.overrideMethod language="Lua" implementationClass="es.nullptr.toast.lua.OverrideFunctionsHandler"/>
+		<intentionAction>
+			<className>es.nullptr.toast.cpp.ExposeToEditorIntention</className>
+			<category>Toast Engine</category>
+		</intentionAction>
+		<completion.contributor language="any" order="first" implementationClass="es.nullptr.toast.messages.CodeCompletion"/>
+		<typedHandler implementation="es.nullptr.toast.messages.UriTyped"/>
+		<typedHandler implementation="es.nullptr.toast.lua.LuaTyped"/>
+		<intentionAction>
+			<className>es.nullptr.toast.lua.OverrideFunctionsIntention</className>
+			<category>Toast Engine</category>
+			<skipBeforeAfter>true</skipBeforeAfter>
+		</intentionAction>
+		<referencesSearch implementation="es.nullptr.toast.uid.UidUsages"/>
+		<gotoDeclarationHandler implementation="es.nullptr.toast.uid.UidGotoDeclaration"/>
+		<gotoDeclarationHandler implementation="es.nullptr.toast.tnode.TnodeGoto"/>
+		<codeInsight.declarativeInlayProvider language="Tnode" group="VALUES_GROUP" isEnabledByDefault="true" providerId="es.nullptr.toast.uids" implementationClass="es.nullptr.toast.uid.UidHints" bundle="messages.ToastBundle" nameKey="hints.uids" descriptionKey="hints.uids.description"/>
+		<gotoDeclarationHandler implementation="es.nullptr.toast.lua.LuaGoto"/>
+		<postStartupActivity implementation="es.nullptr.toast.lua.DeclarationsActivity"/>
+		<postStartupActivity implementation="es.nullptr.toast.debug.DebugSetupActivity"/>
+		<postStartupActivity implementation="es.nullptr.toast.lua.ScriptErrorsActivity"/>
+		<postStartupActivity implementation="es.nullptr.toast.lua.LuaVersionActivity"/>
+		<lang.inspectionSuppressor language="Lua" implementationClass="es.nullptr.toast.lua.ScriptWarnings"/>
+		<configurationType implementation="es.nullptr.toast.debug.ToastConfigurationType"/>
+		<xdebugger.breakpointType implementation="es.nullptr.toast.debug.LuaLineBreakpointType"/>
+		<xdebugger.breakpointType implementation="es.nullptr.toast.debug.ToastFunctionBreakpointType"/>
+		<xdebugger.breakpointType implementation="es.nullptr.toast.debug.LuaErrorBreakpointType"/>
+		<fileIconProvider implementation="es.nullptr.toast.view.FileIcons" order="first"/>
+		<iconProvider implementation="es.nullptr.toast.view.ElementIcons" order="first"/>
+		<projectViewNodeDecorator implementation="es.nullptr.toast.view.FolderIcons"/>
+		<projectViewPane implementation="es.nullptr.toast.view.ToastProjectViewPane"/>
+		<postStartupActivity implementation="es.nullptr.toast.view.DefaultView"/>
+		<projectOpenProcessor id="ToastProjectOpenProcessor" implementation="es.nullptr.toast.project.OpenToastFile"/>
+		<toolWindow id="Toast Hierarchy" anchor="right" secondary="true" icon="/icons/hierarchy.svg" factoryClass="es.nullptr.toast.hierarchy.HierarchyToolWindow"/>
+		<runLineMarkerContributor language="Tnode" implementationClass="es.nullptr.toast.run.SceneRunMarker"/>
+		<platform.backend.documentation.targetProvider implementation="es.nullptr.toast.preview.AssetPreviewProvider"/>
+		<liveTemplateContext contextId="TOAST_LUA" implementation="es.nullptr.toast.templates.ToastLuaContext"/>
+		<liveTemplateContext contextId="TOAST_CPP" implementation="es.nullptr.toast.templates.ToastCppContext"/>
+		<defaultLiveTemplates file="/liveTemplates/ToastEngine.xml"/>
+		<toolWindow id="Kenzo" anchor="bottom" icon="/icons/kenzo.svg" canCloseContents="true" factoryClass="es.nullptr.toast.logs.LogToolWindow"/>
+		<fileType name="Kenzo filter" implementationClass="es.nullptr.toast.logs.QueryFileType" fieldName="INSTANCE" language="KenzoQuery"/>
+		<lang.parserDefinition language="KenzoQuery" implementationClass="es.nullptr.toast.logs.QueryParserDefinition"/>
+		<lang.syntaxHighlighterFactory language="KenzoQuery" implementationClass="es.nullptr.toast.logs.QueryHighlighterFactory"/>
+		<annotator language="KenzoQuery" implementationClass="es.nullptr.toast.logs.QueryAnnotator"/>
+		<completion.contributor language="KenzoQuery" order="first" implementationClass="es.nullptr.toast.logs.QueryCompletion"/>
+		<typedHandler implementation="es.nullptr.toast.logs.QueryTyped"/>
+		<actionPromoter implementation="es.nullptr.toast.logs.LogPromoter"/>
+		<editorFactoryListener implementation="es.nullptr.toast.markers.EditorMarkersListener"/>
+		<notificationGroup id="Toast Engine" displayType="BALLOON"/>
+	</extensions>
+
+	<extensions defaultExtensionNs="com.intellij.lua">
+		<typeProvider implementation="es.nullptr.toast.lua.NodeTypes"/>
+		<environmentProvider implementation="es.nullptr.toast.lua.ToastLua"/>
+	</extensions>
+
+	<extensions defaultExtensionNs="es.nullptr.toast">
+		<check implementation="es.nullptr.toast.lua.ScriptCheck"/>
+		<check implementation="es.nullptr.toast.lua.UriCheck"/>
+		<check implementation="es.nullptr.toast.lua.ScriptErrorCheck"/>
+		<check implementation="es.nullptr.toast.cpp.ReflectionCheck"/>
+		<check implementation="es.nullptr.toast.cpp.LifecycleCheck"/>
+		<check implementation="es.nullptr.toast.names.UnusedMessages"/>
+	</extensions>
+
+	<projectListeners>
+		<listener class="es.nullptr.toast.assets.MetaSync" topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+		<listener class="es.nullptr.toast.cpp.CppSync" topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+		<listener class="es.nullptr.toast.cpp.XmakeModeSync" topic="com.intellij.task.ProjectTaskListener"/>
+	</projectListeners>
+
+	<actions>
+		<action id="es.nullptr.toast.XmakeSwitcher" class="es.nullptr.toast.cpp.XmakeSwitcher" text="XMake Profile" description="The profile that the C++ code is configured with">
+			<add-to-group group-id="ExecutionTargetsToolbarGroup"/>
+		</action>
+		<action id="es.nullptr.toast.OpenMeta" class="es.nullptr.toast.actions.OpenMetaAction" text="Open .meta" description="Open the file with this asset's uid and type">
+			<add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+			<add-to-group group-id="EditorTabPopupMenu" anchor="last"/>
+		</action>
+		<action id="es.nullptr.toast.Rename" class="es.nullptr.toast.names.RenameInProjectAction" text="Rename in Toast Project…" description="Rename in C++, Lua and scenes at once">
+			<add-to-group group-id="RefactoringMenu" anchor="after" relative-to-action="RenameElement"/>
+			<add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="FindUsages"/>
+		</action>
+		<action id="es.nullptr.toast.FindUsages" class="es.nullptr.toast.names.FindToastUsagesAction" text="Find Toast Usages" description="Find what uses this name in C++, Lua and scenes">
+			<add-to-group group-id="FindMenuGroup" anchor="last"/>
+			<add-to-group group-id="RefactoringMenu" anchor="after" relative-to-action="es.nullptr.toast.Rename"/>
+			<add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="FindUsages"/>
+		</action>
+		<action id="es.nullptr.toast.FindUnusedAssets" class="es.nullptr.toast.names.FindUnusedAssetsAction" text="Find Unused Assets" description="List the assets of this Toast project that nothing uses">
+			<add-to-group group-id="FindMenuGroup" anchor="last"/>
+			<add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+		</action>
+		<action id="es.nullptr.toast.ReloadExtensions" class="es.nullptr.toast.run.ReloadExtensionsAction" text="Build and Reload Extensions" description="Build the C++ of the game and its extensions, and reload it in the Toast editor" icon="AllIcons.Actions.Compile">
+			<add-to-group group-id="ToolsMenu" anchor="last"/>
+		</action>
+		<group id="es.nullptr.toast.Editor" text="Toast Editor" popup="false">
+			<group id="es.nullptr.toast.Connection" class="es.nullptr.toast.editor.ConnectionMenu" text="Toast Engine" popup="true"/>
+			<reference ref="es.nullptr.toast.ReloadExtensions"/>
+			<action id="es.nullptr.toast.Play" class="es.nullptr.toast.editor.PlayAction" text="Play in Toast Editor" description="Play the node that's open in the editor" icon="AllIcons.Actions.Execute"/>
+			<action id="es.nullptr.toast.Simulate" class="es.nullptr.toast.editor.SimulateAction" text="Simulate in Toast Editor" description="Run the game with the editor's camera" icon="/icons/simulate.svg"/>
+			<action id="es.nullptr.toast.Pause" class="es.nullptr.toast.editor.PauseAction" text="Pause in Toast Editor" description="Pause the game, or go on" icon="AllIcons.Actions.Pause"/>
+			<action id="es.nullptr.toast.Stop" class="es.nullptr.toast.editor.StopAction" text="Stop in Toast Editor" description="Go back to editing" icon="AllIcons.Actions.Suspend"/>
+			<add-to-group group-id="MainToolbarRight" anchor="first"/>
+		</group>
+		<action id="es.nullptr.toast.OverrideFunctions" class="es.nullptr.toast.lua.OverrideFunctionsAction" text="Override Lifecycle Functions…" description="Add functions that the engine calls to this script" icon="AllIcons.Gutter.OverridingMethod">
+			<add-to-group group-id="GenerateGroup" anchor="first"/>
+		</action>
+		<action id="es.nullptr.toast.NewNodeClass" class="es.nullptr.toast.cpp.NewNodeClassAction" text="Toast Node Class" description="Create the header and the source file of a node type" icon="AllIcons.Nodes.Class">
+			<add-to-group group-id="NewGroup" anchor="last"/>
+		</action>
+		<action id="es.nullptr.toast.NewLuaScript" class="es.nullptr.toast.cpp.NewLuaScriptAction" text="Toast Lua Script" description="Create a script for a node" icon="com.intellij.lua.icons.LuaIcons.Lua">
+			<add-to-group group-id="NewGroup" anchor="last"/>
+		</action>
+		<group id="es.nullptr.toast.Generate">
+			<action id="es.nullptr.toast.ExposeToEditor" class="es.nullptr.toast.cpp.ExposeToEditorAction" text="Expose to the Editor…" description="Make a member of a node class one that the inspector, scenes and scripts know"/>
+			<action id="es.nullptr.toast.GenerateMessage" class="es.nullptr.toast.cpp.GenerateMessageAction" text="Toast Event or Signal…" description="Write an event or a signal with what sends it and what listens to it"/>
+			<action id="es.nullptr.toast.CreateInCpp" class="es.nullptr.toast.cpp.CreateInCppAction" text="Create in C++…" description="Declare this function in the node's C++ class"/>
+			<action id="es.nullptr.toast.CreateInLua" class="es.nullptr.toast.cpp.CreateInLuaAction" text="Create in Lua…" description="Declare this method in a script"/>
+			<separator/>
+			<add-to-group group-id="GenerateGroup" anchor="first"/>
+		</group>
+		<group id="es.nullptr.toast.Code" class="es.nullptr.toast.actions.CodeMenu" text="Toast Engine" popup="true">
+			<reference ref="es.nullptr.toast.OverrideFunctions"/>
+			<reference ref="es.nullptr.toast.ExposeToEditor"/>
+			<reference ref="es.nullptr.toast.GenerateMessage"/>
+			<reference ref="es.nullptr.toast.CreateInCpp"/>
+			<reference ref="es.nullptr.toast.CreateInLua"/>
+			<add-to-group group-id="EditorPopupMenu" anchor="last"/>
+		</group>
+		<action id="es.nullptr.toast.InsertTemplate" class="es.nullptr.toast.templates.InsertTemplateAction" text="Toast Engine Template..." description="Insert a state machine, a timer, a signal connection and more">
+			<add-to-group group-id="GenerateGroup" anchor="last"/>
+		</action>
+		<action id="es.nullptr.toast.PlayScene" class="es.nullptr.toast.run.PlaySceneAction" text="Play in Toast Editor" description="Open this scene in the Toast editor and play it" icon="AllIcons.Actions.Execute">
+			<add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+			<add-to-group group-id="EditorTabPopupMenu" anchor="last"/>
+		</action>
+		<action id="es.nullptr.toast.SimulateScene" class="es.nullptr.toast.run.SimulateSceneAction" text="Simulate in Toast Editor" description="Open this scene in the Toast editor and run it with the editor's camera" icon="/icons/simulate.svg">
+			<add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+			<add-to-group group-id="EditorTabPopupMenu" anchor="last"/>
+		</action>
+		<group id="es.nullptr.toast.Kenzo" text="Kenzo" popup="false">
+			<action id="es.nullptr.toast.Kenzo.Find" class="es.nullptr.toast.logs.FindInLog" text="Filter Lines" description="Go to the filter" icon="AllIcons.Actions.Find" use-shortcut-of="Find"/>
+			<action id="es.nullptr.toast.Kenzo.PreviousError" class="es.nullptr.toast.logs.PreviousError" text="Previous Error" description="Select the previous error" icon="AllIcons.Actions.PreviousOccurence" use-shortcut-of="GotoPreviousError"/>
+			<action id="es.nullptr.toast.Kenzo.NextError" class="es.nullptr.toast.logs.NextError" text="Next Error" description="Select the next error" icon="AllIcons.Actions.NextOccurence" use-shortcut-of="GotoNextError"/>
+			<action id="es.nullptr.toast.Kenzo.Follow" class="es.nullptr.toast.logs.FollowLog" text="Scroll to the End" description="Stay at the newest line" icon="AllIcons.RunConfigurations.Scroll_down">
+				<keyboard-shortcut keymap="$default" first-keystroke="alt shift F"/>
+			</action>
+			<action id="es.nullptr.toast.Kenzo.Undo" class="es.nullptr.toast.logs.UndoInLog" text="Undo" description="Undo the last change of what is shown" icon="AllIcons.Actions.Undo" use-shortcut-of="$Undo"/>
+			<action id="es.nullptr.toast.Kenzo.Clear" class="es.nullptr.toast.logs.ClearLog" text="Clear All" description="Remove all lines from the window" icon="AllIcons.Actions.GC">
+				<keyboard-shortcut keymap="$default" first-keystroke="alt shift X"/>
+			</action>
+			<action id="es.nullptr.toast.Kenzo.Trace" class="es.nullptr.toast.logs.ShowTrace" text="Trace" description="Show traces" icon="AllIcons.General.Note"/>
+			<action id="es.nullptr.toast.Kenzo.Info" class="es.nullptr.toast.logs.ShowInfo" text="Info" description="Show infos" icon="AllIcons.General.Information"/>
+			<action id="es.nullptr.toast.Kenzo.Warnings" class="es.nullptr.toast.logs.ShowWarnings" text="Warnings" description="Show warnings" icon="AllIcons.General.Warning"/>
+			<action id="es.nullptr.toast.Kenzo.Errors" class="es.nullptr.toast.logs.ShowErrors" text="Errors" description="Show errors" icon="AllIcons.General.Error"/>
+			<action id="es.nullptr.toast.Kenzo.Severities" class="es.nullptr.toast.logs.SeveritiesOfLog" text="Severities…" description="Choose the severities that are shown">
+				<keyboard-shortcut keymap="$default" first-keystroke="alt shift L"/>
+			</action>
+			<action id="es.nullptr.toast.Kenzo.AllSeverities" class="es.nullptr.toast.logs.ShowAllLines" text="Show All Severities" description="Show lines of every severity"/>
+			<action id="es.nullptr.toast.Kenzo.InvertSeverities" class="es.nullptr.toast.logs.InvertSeverities" text="Invert Severities" description="Show the severities that are hidden, and hide the others"/>
+			<action id="es.nullptr.toast.Kenzo.Sinks" class="es.nullptr.toast.logs.SinksOfLog" text="Sinks" description="Choose the sinks that are shown" icon="AllIcons.General.Filter">
+				<keyboard-shortcut keymap="$default" first-keystroke="alt shift S"/>
+			</action>
+			<action id="es.nullptr.toast.Kenzo.Regex" class="es.nullptr.toast.logs.RegexInLog" text="Regex" description="Take the filter for a regular expression" icon="AllIcons.Actions.Regex"/>
+			<action id="es.nullptr.toast.Kenzo.CopyLine" class="es.nullptr.toast.logs.CopyEntry" text="Copy Line" description="Copy all of the selected line"/>
+			<action id="es.nullptr.toast.Kenzo.CopyMessage" class="es.nullptr.toast.logs.CopyMessage" text="Copy Message" description="Copy only the message" icon="AllIcons.Actions.Copy" use-shortcut-of="CopyPaths"/>
+			<action id="es.nullptr.toast.Kenzo.CopyBacktrace" class="es.nullptr.toast.logs.CopyBacktrace" text="Copy Backtrace" description="Copy only the backtrace"/>
+			<action id="es.nullptr.toast.Kenzo.HideSeverity" class="es.nullptr.toast.logs.HideSeverity" text="Hide Severity" description="Hide lines with the severity of the selected one"/>
+			<action id="es.nullptr.toast.Kenzo.HideSink" class="es.nullptr.toast.logs.HideSink" text="Hide Sink" description="Hide the sink of the selected line"/>
+			<action id="es.nullptr.toast.Kenzo.HideBoth" class="es.nullptr.toast.logs.HideBoth" text="Hide Severity in Sink" description="Hide lines with the sink and the severity of the selected one"/>
+			<action id="es.nullptr.toast.Kenzo.OnlySink" class="es.nullptr.toast.logs.OnlySink" text="Show Only This Sink" description="Hide all other sinks, or show them again"/>
+			<action id="es.nullptr.toast.Kenzo.Fold" class="es.nullptr.toast.logs.FoldLines" text="Expand or Collapse Repeated Lines" description="Show each of the lines that repeat, or only one"/>
+			<action id="es.nullptr.toast.Kenzo.UnfoldAll" class="es.nullptr.toast.logs.UnfoldAllLines" text="Expand All" description="Show each line that repeats" icon="AllIcons.Actions.Expandall" use-shortcut-of="ExpandAll"/>
+			<action id="es.nullptr.toast.Kenzo.FoldAll" class="es.nullptr.toast.logs.FoldAllLines" text="Collapse All" description="Show lines that repeat as one" icon="AllIcons.Actions.Collapseall" use-shortcut-of="CollapseAll"/>
+			<action id="es.nullptr.toast.Kenzo.Relative" class="es.nullptr.toast.logs.RelativeTimes" text="Time Since the Start" description="Count times from the first line">
+				<keyboard-shortcut keymap="$default" first-keystroke="alt shift T"/>
+			</action>
+			<action id="es.nullptr.toast.Kenzo.Repeated" class="es.nullptr.toast.logs.RepeatedLines" text="Group Repeated Lines" description="Show lines from the same place in the source as one"/>
+			<action id="es.nullptr.toast.Kenzo.Details" class="es.nullptr.toast.logs.DetailsOfLog" text="Show Details" description="Show all of the selected line in a window"/>
+			<action id="es.nullptr.toast.Kenzo.ScrollToTop" class="es.nullptr.toast.logs.ScrollToTop" text="Scroll Line to Top" description="Scroll the selected line to the top"/>
+			<action id="es.nullptr.toast.Kenzo.ScrollToCenter" class="es.nullptr.toast.logs.ScrollToCenter" text="Scroll Line to Center" description="Scroll the selected line to the center" use-shortcut-of="EditorScrollToCenter"/>
+			<action id="es.nullptr.toast.Kenzo.ScrollToBottom" class="es.nullptr.toast.logs.ScrollToBottom" text="Scroll Line to Bottom" description="Scroll the selected line to the bottom"/>
+			<action id="es.nullptr.toast.Kenzo.SelectTop" class="es.nullptr.toast.logs.SelectTop" text="Select Top Line" description="Select the first line in view" use-shortcut-of="EditorMoveToPageTop"/>
+			<action id="es.nullptr.toast.Kenzo.SelectMiddle" class="es.nullptr.toast.logs.SelectMiddle" text="Select Middle Line" description="Select the line in the middle of the view"/>
+			<action id="es.nullptr.toast.Kenzo.SelectBottom" class="es.nullptr.toast.logs.SelectBottom" text="Select Bottom Line" description="Select the last line in view" use-shortcut-of="EditorMoveToPageBottom"/>
+		</group>
+		<group id="es.nullptr.toast.Kenzo.Open" text="Open Logs" popup="true">
+			<action id="es.nullptr.toast.Kenzo.Connect" class="es.nullptr.toast.logs.ConnectAction" text="Connect to Log Server…" description="Show the logs of a game on another computer"/>
+			<action id="es.nullptr.toast.Kenzo.OpenFile" class="es.nullptr.toast.logs.OpenLogFile" text="Open Log File…" description="Show a session that was saved" icon="AllIcons.Nodes.Folder"/>
+			<action id="es.nullptr.toast.Kenzo.Remote" class="es.nullptr.toast.logs.RemoteAction" text="Remote Logs…" description="Show sessions that others uploaded" icon="AllIcons.Nodes.PpWeb"/>
+			<group id="es.nullptr.toast.Kenzo.Recent" class="es.nullptr.toast.logs.RecentSessions" text="Recent Sessions"/>
+			<action id="es.nullptr.toast.Kenzo.Sessions" class="es.nullptr.toast.logs.AllSessions" text="All Sessions…" description="Show a session that was saved on this computer" icon="AllIcons.Vcs.History"/>
+		</group>
+		<action id="es.nullptr.toast.GoToUid" class="es.nullptr.toast.uid.GoToUidAction" text="Go to Asset or Node" description="Open what this value's uid stands for">
+			<add-to-group group-id="XDebugger.ValueGroup" anchor="first"/>
+		</action>
+	</actions>
+
+	<extensions defaultExtensionNs="com.intellij.platform.dap">
+		<debugAdapterSupportProvider implementation="es.nullptr.toast.debug.ToastDebugAdapter"/>
+		<launchArgumentsProvider implementation="es.nullptr.toast.debug.ToastLaunchArguments"/>
+	</extensions>
+</idea-plugin>

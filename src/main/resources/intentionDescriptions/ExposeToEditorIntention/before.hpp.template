@@ -1,0 +1,4 @@
+class [[ToastNode]] GAME_API Door : public toast::Node3D {
+public:
+	<spot>f32 speed</spot> = 1.0F;
+};
